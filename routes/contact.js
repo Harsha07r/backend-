@@ -18,5 +18,11 @@ router.patch(
   validate({ params: v.idParams, body: v.updateContact }),
   c.updateContact
 );
+router.delete(
+  '/:id',
+  requirePermission(P.CONTACTS_UPDATE),
+  validate({ params: v.idParams }),
+  c.deleteContact
+);
 
 export default router;

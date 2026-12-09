@@ -35,5 +35,11 @@ router.post(
   validate({ params: v.idParams, body: v.addNote }),
   c.addNote
 );
+router.delete(
+  '/:id',
+  requirePermission(P.BOOKINGS_UPDATE),
+  validate({ params: v.idParams }),
+  c.deleteBooking
+);
 
 export default router;

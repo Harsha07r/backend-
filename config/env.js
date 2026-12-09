@@ -34,6 +34,14 @@ const schema = z
     MAIL_FROM: z.string().optional(), // e.g. "Royal Horizon <enquiries@royalhorizon.in>"
     ADMIN_NOTIFY_EMAIL: z.string().optional(), // who receives new enquiry alerts
 
+    // WhatsApp admin alerts (CallMeBot or Meta WhatsApp Cloud API).
+    ADMIN_WHATSAPP: z.string().optional(),
+    CALLMEBOT_API_KEY: z.string().optional(),
+    WHATSAPP_CLOUD_TOKEN: z.string().optional(),
+    WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+    WHATSAPP_TEMPLATE_NAME: z.string().optional(),
+    WHATSAPP_TEMPLATE_LANG: z.string().default('en'),
+
     // Optional hard cap of enquiries per tour per day. Unset = unlimited.
     DEFAULT_TOUR_CAPACITY: z.coerce.number().int().positive().optional(),
   })

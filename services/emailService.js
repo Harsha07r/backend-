@@ -48,8 +48,21 @@ const send = async (options) => {
 const fmtDate = (d) =>
   new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const sendAdminNotification = (booking) =>
-  send({
+const waClientLink = (phone, text) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const num = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+};
+
+export const sendAdminNotification = (booking) => {
+  const wa = waClientLink(
+    booking.phone,
+    `Hello ${booking.fullName}, this is Royal Horizon regarding your enquiry for ${booking.tourName}.`
+  );
+  const tel = booking.phone ? `tel:${String(booking.phone).replace(/[^\d+]/g, '')}` : '';
+
+  return send({
     to: notifyTo(),
     replyTo: booking.email,
     subject: `New enquiry: ${booking.tourName} - ${booking.fullName}`,
@@ -63,8 +76,16 @@ export const sendAdminNotification = (booking) =>
         <li><strong>Travel date:</strong> ${fmtDate(booking.travelDate)}</li>
         <li><strong>Travellers:</strong> ${booking.numberOfPeople}</li>
         <li><strong>Requirements:</strong> ${e(booking.otherRequirements || '-')}</li>
-      </ul>`,
+      </ul>
+      ${
+        wa || tel
+          ? `<p>${tel ? `<a href="${tel}">Call Client</a>` : ''}${tel && wa ? ' &middot; ' : ''}${
+              wa ? `<a href="${wa}">Message Client on WhatsApp</a>` : ''
+            }</p>`
+          : ''
+      }`,
   });
+};
 
 export const sendUserConfirmation = (booking) =>
   send({

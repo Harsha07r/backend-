@@ -8,6 +8,7 @@ import {
   sendStatusUpdate,
   sendUserConfirmation,
 } from '../services/emailService.js';
+import { sendAdminWhatsApp } from '../services/whatsappService.js';
 
 const dayRange = (date) => {
   const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -60,9 +61,10 @@ export const createBooking = async (req, res) => {
     booking: { id: booking._id, tourName: booking.tourName, travelDate: booking.travelDate },
   });
 
-  // Fire and forget; the email service never throws.
+  // Fire and forget; the notification services never throw.
   sendUserConfirmation(booking);
   sendAdminNotification(booking);
+  sendAdminWhatsApp(booking);
 };
 
 export const checkAvailability = async (req, res) => {
@@ -144,4 +146,10 @@ export const addNote = async (req, res) => {
   );
   if (!booking) throw new AppError(404, 'Enquiry not found');
   res.status(201).json({ success: true, booking });
+};
+
+export const deleteBooking = async (req, res) => {
+  const booking = await Booking.findByIdAndDelete(req.params.id);
+  if (!booking) throw new AppError(404, 'Enquiry not found');
+  res.json({ success: true, message: 'Enquiry deleted' });
 };

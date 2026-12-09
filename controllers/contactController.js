@@ -1,6 +1,7 @@
 import Contact from '../models/Contact.js';
 import { AppError } from '../utils/AppError.js';
 import { sendContactNotification } from '../services/emailService.js';
+import { sendContactWhatsApp } from '../services/whatsappService.js';
 
 export const submitContact = async (req, res) => {
   const { name, email, phone, message, website } = req.body;
@@ -11,6 +12,7 @@ export const submitContact = async (req, res) => {
   res.status(201).json({ success: true, message: 'Message sent successfully' });
 
   sendContactNotification(contact);
+  sendContactWhatsApp(contact);
 };
 
 export const listContacts = async (req, res) => {
@@ -41,4 +43,10 @@ export const updateContact = async (req, res) => {
   );
   if (!contact) throw new AppError(404, 'Message not found');
   res.json({ success: true, contact });
+};
+
+export const deleteContact = async (req, res) => {
+  const contact = await Contact.findByIdAndDelete(req.params.id);
+  if (!contact) throw new AppError(404, 'Message not found');
+  res.json({ success: true, message: 'Message deleted' });
 };
